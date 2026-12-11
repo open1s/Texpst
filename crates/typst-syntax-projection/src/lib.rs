@@ -465,7 +465,7 @@ mod tests {
 
     #[test]
     fn excludes_comments_and_raw_text() {
-        let source = "// *comment*\n`*raw*` and *visible*";
+        let source = "#let x = 1 // *comment*\n`*raw*` and *visible*";
         let result = project(source, 1);
 
         assert_eq!(result.nodes.len(), 1);
