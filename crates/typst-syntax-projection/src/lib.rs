@@ -50,7 +50,7 @@ impl SourceRange {
 
     /// Returns the number of bytes in the range.
     pub const fn len(self) -> usize {
-        self.end - self.start
+        self.end.saturating_sub(self.start)
     }
 
     /// Returns whether the range is empty.
@@ -72,7 +72,7 @@ pub struct Utf16Range {
 impl Utf16Range {
     /// Returns the number of UTF-16 code units in the range.
     pub const fn len(self) -> usize {
-        self.end - self.start
+        self.end.saturating_sub(self.start)
     }
 
     /// Returns whether the range is empty.
@@ -227,8 +227,9 @@ pub fn project(source: &str, generation: u64) -> ProjectionResult {
     let syntax = parse(source);
     let root = LinkedNode::new(&syntax);
     let mut candidates = Vec::new();
+    let utf16_index = Utf16Index::new(source);
 
-    collect_candidates(&root, source, false, &mut candidates);
+    collect_candidates(&root, source, &utf16_index, false, &mut candidates);
 
     candidates.sort_by_key(|node: &ProjectionNode| {
         (
@@ -268,6 +269,7 @@ pub fn project(source: &str, generation: u64) -> ProjectionResult {
 fn collect_candidates(
     node: &LinkedNode<'_>,
     source: &str,
+    utf16_index: &Utf16Index,
     inherited_exclusion: bool,
     output: &mut Vec<ProjectionNode>,
 ) {
@@ -296,19 +298,20 @@ fn collect_candidates(
             SyntaxKind::Emph => Some(NodeKind::Emphasis),
             _ => None,
         }
-        && let Some(candidate) = make_candidate(node, source, projection_kind)
+        && let Some(candidate) = make_candidate(node, source, utf16_index, projection_kind)
     {
         output.push(candidate);
     }
 
     for child in node.children() {
-        collect_candidates(&child, source, excluded, output);
+        collect_candidates(&child, source, utf16_index, excluded, output);
     }
 }
 
 fn make_candidate(
     node: &LinkedNode<'_>,
     source: &str,
+    utf16_index: &Utf16Index,
     kind: NodeKind,
 ) -> Option<ProjectionNode> {
     // A node containing parser errors is not safe to conceal. Warnings alone
@@ -355,11 +358,10 @@ fn make_candidate(
     }
 
     let source_range = SourceRange::from_range(range);
-    let index = Utf16Index::new(source);
-    let source_utf16 = index.range_to_utf16(source_range).ok()?;
-    let opening_utf16 = index.range_to_utf16(opening).ok()?;
-    let content_utf16 = index.range_to_utf16(content).ok()?;
-    let closing_utf16 = index.range_to_utf16(closing).ok()?;
+    let source_utf16 = utf16_index.range_to_utf16(source_range).ok()?;
+    let opening_utf16 = utf16_index.range_to_utf16(opening).ok()?;
+    let content_utf16 = utf16_index.range_to_utf16(content).ok()?;
+    let closing_utf16 = utf16_index.range_to_utf16(closing).ok()?;
 
     Some(ProjectionNode {
         kind,
@@ -416,7 +418,7 @@ mod tests {
 
     #[test]
     fn excludes_math_and_code_but_keeps_content_blocks() {
-        let source = "$*math* _math_$ #let x = "*string*"; [*markup*]";
+        let source = r#"$*math* _math_$ #let x = "*string*"; [*markup*]"#;
         let result = project(source, 1);
 
         assert_eq!(result.nodes.len(), 1);
@@ -449,17 +451,14 @@ mod tests {
         let result = project(source, 1);
 
         assert_eq!(result.nodes.len(), 2);
+        let index = Utf16Index::new(source);
         for node in &result.nodes {
             let byte = node.ranges.source;
             let utf16 = node.ranges.source_utf16;
             assert_eq!(
                 &source[byte.as_range()],
-                &source[Utf16Index::new(source)
-                    .utf16_to_byte(utf16.start)
-                    .unwrap()
-                    ..Utf16Index::new(source)
-                        .utf16_to_byte(utf16.end)
-                        .unwrap()]
+                &source[index.utf16_to_byte(utf16.start).unwrap()
+                    ..index.utf16_to_byte(utf16.end).unwrap()]
             );
         }
     }
