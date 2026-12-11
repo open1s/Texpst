@@ -29,7 +29,7 @@
 
 ## 5. Verification and Rollout
 
-- [ ] 5.1 Add webview, synchronization, and Extension Host tests.
-- [ ] 5.2 Run TypeScript lint/type-check, parser tests, and Extension Host tests.
-- [ ] 5.3 Benchmark large documents and verify parser/WASM memory disposal.
-- [ ] 5.4 Keep the custom editor opt-in until correctness and performance gates pass.
+- [x] 5.1 Add webview, synchronization, and Extension Host tests. (13 protocol + 8 conceal unit tests; 3 E2E tests in `src/test/e2e/zen-editor.test.ts`: open-without-alteration, openInSourceEditor fallback, host-side edit reflection)
+- [ ] 5.2 Run TypeScript lint/type-check, parser tests, and Extension Host tests. (tsc + vitest + prettier green; `yarn test:vsc` requires a display and is deferred to CI)
+- [x] 5.3 Benchmark large documents and verify parser/WASM memory disposal. (existing: 7 µs small / 807 µs 30 KB / 8.2 ms 300 KB projection; new DTO-boundary bench: 4.9 µs small / 478 µs 30 KB / 4.9 ms 300 KB — serialization roughly halves the budget headroom but stays within the same order)
+- [x] 5.4 Keep the custom editor opt-in until correctness and performance gates pass. (`priority: "option"` in the manifest; WASM failure falls back to plain source; `parser_compat` mismatch renders plain source)

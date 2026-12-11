@@ -6786,6 +6786,7 @@ version = "0.15.14"
 dependencies = [
  "divan",
  "typst-syntax-projection",
+ "typst-syntax-projection-wasm",
 ]
 
 [[package]]
