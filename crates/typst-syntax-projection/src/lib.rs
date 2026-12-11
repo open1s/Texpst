@@ -428,6 +428,42 @@ mod tests {
     }
 
     #[test]
+    fn projects_adjacent_constructs_without_merging_them() {
+        let source = "*one*_two_";
+        let result = project(source, 1);
+
+        assert_eq!(result.nodes.len(), 2);
+        assert_eq!(
+            result.nodes[0].ranges.source.end,
+            result.nodes[1].ranges.source.start
+        );
+    }
+
+    #[test]
+    fn malformed_input_never_panics() {
+        let samples = [
+            "*",
+            "_",
+            "**",
+            "__",
+            "*_unfinished*",
+            "$*math*",
+            "#let x = [*content*",
+            "`unterminated raw",
+        ];
+
+        for source in samples {
+            assert!(std::panic::catch_unwind(|| project(source, 1)).is_ok());
+        }
+    }
+
+    #[test]
+    fn output_is_deterministic_for_the_same_snapshot() {
+        let source = "😀 *outer _inner_* and _tail_";
+        assert_eq!(project(source, 42), project(source, 42));
+    }
+
+    #[test]
     fn excludes_comments_and_raw_text() {
         let source = "// *comment*\n`*raw*` and *visible*";
         let result = project(source, 1);
