@@ -152,6 +152,7 @@ export async function buildTinymistVscodeWeb() {
     buildSyntax(),
     buildL10n(),
     buildEditorTools(),
+    buildSyntaxProjectionWasm(),
     buildWebLspBinary().then(buildTinymistVscodeWebBase),
   ]);
 }
@@ -239,5 +240,16 @@ export async function buildWebLspBinary() {
   await fs.copyFile(
     path.resolve(cwd, "crates/tinymist/pkg/tinymist_bg.wasm"),
     path.resolve(vscodeDir, "out/tinymist_bg.wasm"),
+  );
+}
+
+export async function buildSyntaxProjectionWasm() {
+  await spawnAsync(
+    "projection:wasm",
+    "cargo build -p typst-syntax-projection-wasm --release --target wasm32-unknown-unknown --locked",
+  );
+  await spawnAsync(
+    "projection:wasm-bindgen",
+    "wasm-bindgen --out-dir editors/vscode/out --target web --out-name typst_syntax_projection target/wasm32-unknown-unknown/release/typst_syntax_projection_wasm.wasm",
   );
 }

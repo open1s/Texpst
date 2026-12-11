@@ -7,10 +7,10 @@
 
 ## 2. Parser Bridge
 
-- [ ] 2.1 Add a minimal Rust/WASM parser bridge using the repository-pinned Typst syntax source.
-- [ ] 2.2 Expose stable node-kind identifiers and UTF-16 source spans.
-- [ ] 2.3 Add parser tests for nesting, malformed syntax, Unicode, CRLF, and incremental/full-parse parity.
-- [ ] 2.4 Add build and packaging integration for system and web VS Code extension targets.
+- [x] 2.1 Add a minimal Rust/WASM parser bridge using the repository-pinned Typst syntax source. (`typst-syntax-projection` + `typst-syntax-projection-wasm`; 17 + 9 tests)
+- [x] 2.2 Expose stable node-kind identifiers and UTF-16 source spans. (DTOs serialize UTF-16 `[start, end)` pairs; runtime-verified in Node)
+- [x] 2.3 Add parser tests for nesting, malformed syntax, Unicode, CRLF, and incremental/full-parse parity. (core crate test suite; stateless full-parse contract)
+- [x] 2.4 Add build and packaging integration for system and web VS Code extension targets. (`build:projection-wasm` script; wired into `buildTinymistVscodeWeb`; verified release wasm32 build + wasm-bindgen glue in `editors/vscode/out/`)
 
 ## 3. Custom Text Editor
 

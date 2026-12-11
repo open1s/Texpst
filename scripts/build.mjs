@@ -9,6 +9,7 @@ const vector = {
   "build:vscode:web": build.buildTinymistVscodeWeb,
   "build:vscode:system": build.buildTinymistVscodeSystem,
   "build:index": build.buildIndexWasm,
+  "build:projection-wasm": build.buildSyntaxProjectionWasm,
   "build:lsp:debug": () => build.buildLspBinary("debug"),
   "prelaunch:vscode": () => build.prelaunchVscode("debug"),
   "prelaunch:vscode-release": () => build.prelaunchVscode("release"),
