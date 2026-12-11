@@ -32,6 +32,22 @@ export async function getTests(ctx: Context) {
       await vscode.commands.executeCommand("workbench.action.closeActiveEditor");
     });
 
+
+    suite.addTest("toggle Zen Editing preserves Typst source", async () => {
+      const editor = await ctx.openDocument(
+        vscode.Uri.joinPath(workspaceUri, "completion-base.typ"),
+      );
+      const originalSource = editor.document.getText();
+
+      await vscode.commands.executeCommand("tinymist.toggleZenEditing");
+      ctx.expect(editor.document.getText()).to.equal(originalSource);
+
+      await vscode.commands.executeCommand("tinymist.toggleZenEditing");
+      ctx.expect(editor.document.getText()).to.equal(originalSource);
+
+      await vscode.commands.executeCommand("workbench.action.closeActiveEditor");
+    });
+
     suite.addTest("starts Preview", async () => {
       await ctx.openDocument(vscode.Uri.joinPath(workspaceUri, "preview-skyzh-cv.typ"));
       let resp = (await vscode.commands.executeCommand("typst-preview.preview")) as any;

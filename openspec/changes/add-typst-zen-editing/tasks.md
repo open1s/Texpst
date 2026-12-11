@@ -6,7 +6,8 @@
 
 - [x] 2.1 Add a Typst-scoped `tinymist.toggleZenEditing` command.
 - [x] 2.2 Contribute the command to the Command Palette only for Typst documents.
-- [ ] 2.3 Run the VS Code TypeScript lint and test suites; verify entering and leaving native Zen Mode in an Extension Host.
+- [x] 2.3 Add an Extension Host regression test that invokes the toggle twice and verifies Typst source remains unchanged.
+- [ ] 2.4 Run the VS Code TypeScript lint and test suites; verify entering and leaving native Zen Mode in an Extension Host.
 
 ## 3. Follow-up Design
 
