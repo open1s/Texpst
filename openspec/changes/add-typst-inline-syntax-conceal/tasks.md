@@ -18,14 +18,14 @@
 - [x] 3.2 Bundle CodeMirror 6 and initialize it from the authoritative TextDocument snapshot. (esbuild webview bundle `out/zen-editor.js`; initialized from `documentSnapshot`)
 - [x] 3.3 Implement versioned edit messages and apply validated edits through WorkspaceEdit. (`protocol.ts` validation; one batch = one `WorkspaceEdit`/undo step; 13 unit tests)
 - [x] 3.4 Reflect host-originated TextDocument changes without echo loops or stale updates. (suppression flags on both host and webview; stale batches answered with a fresh snapshot)
-- [ ] 3.5 Add open-in-source-editor fallback and preview command integration.
+- [x] 3.5 Add open-in-source-editor fallback and preview command integration. (`tinymist.zenEditor.openInSourceEditor` via `vscode.openWith ... "default"`; preview reuses the existing Tinymist preview command on the same URI)
 
 ## 4. Inline Concealment
 
-- [ ] 4.1 Implement parser-driven concealment for strong and emphasis delimiters only.
-- [ ] 4.2 Implement cursor/selection-aware reveal and atomic cursor movement.
-- [ ] 4.3 Preserve malformed and unsupported syntax as visible raw source.
-- [ ] 4.4 Handle IME composition, multi-cursor, undo/redo, and external edits.
+- [x] 4.1 Implement parser-driven concealment for strong and emphasis delimiters only. (projection-driven `Decoration.replace` ranges; no regex/TextMate inference)
+- [x] 4.2 Implement cursor/selection-aware reveal and atomic cursor movement. (8 unit tests: content entry, boundary contact, spanning selection, multi-cursor, re-conceal on exit)
+- [x] 4.3 Preserve malformed and unsupported syntax as visible raw source. (projection omits them; conceal ranges only come from parser-confirmed nodes)
+- [x] 4.4 Handle IME composition, multi-cursor, undo/redo, and external edits. (`update.view.composing` defers decoration changes; `editorState` messages report composition transitions; multi-cursor covered by tests; undo/redo via host WorkspaceEdit steps)
 
 ## 5. Verification and Rollout
 

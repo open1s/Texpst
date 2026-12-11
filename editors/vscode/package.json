@@ -1516,6 +1516,12 @@
         "command": "tinymist.toggleZenEditing",
         "title": "Typst: Toggle Zen Editing",
         "category": "Tinymist"
+      },
+      {
+        "command": "tinymist.zenEditor.openInSourceEditor",
+        "title": "Typst: Open in Source Editor",
+        "category": "Tinymist",
+        "icon": "$(go-to-file)"
       }
     ],
     "keybindings": [
@@ -1560,6 +1566,10 @@
         {
           "command": "tinymist.toggleZenEditing",
           "when": "resourceLangId == typst"
+        },
+        {
+          "command": "tinymist.zenEditor.openInSourceEditor",
+          "when": "activeCustomEditorId == 'tinymist.zenEditor'"
         }
       ],
       "editor/title": [

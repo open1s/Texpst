@@ -235,5 +235,22 @@ export function zenEditorActivate(context: IContext): void {
       ZenEditorProvider.register(context.context),
       { supportsMultipleEditorsPerDocument: false },
     ),
+    vscode.commands.registerCommand("tinymist.zenEditor.openInSourceEditor", async () => {
+      const activeEditor = vscode.window.activeTextEditor;
+      const document =
+        activeEditor?.document ??
+        vscode.workspace.textDocuments.find((candidate) => candidate.languageId === "typst");
+
+      if (!document) {
+        await vscode.window.showWarningMessage(
+          "Open a Typst document before switching to the source editor.",
+        );
+        return;
+      }
+
+      // The ordinary text editor is the source-mode fallback and recovery
+      // path (design §1.1, §2.6).
+      await vscode.commands.executeCommand("vscode.openWith", document.uri, "default");
+    }),
   );
 }

@@ -15,7 +15,7 @@ import init, { project } from "../../../../out/typst_syntax_projection.js";
  */
 export const EXPECTED_PARSER_COMPAT = "typst-syntax/tinymist-v0.15.1";
 
-interface ProjectionNode {
+export interface ProjectionNode {
   kind: number;
   source: [number, number];
   opening: [number, number];
@@ -23,7 +23,7 @@ interface ProjectionNode {
   closing: [number, number];
 }
 
-interface ProjectionResult {
+export interface ProjectionResult {
   generation: number;
   parser_compat: string;
   nodes: ProjectionNode[];
@@ -38,6 +38,43 @@ const concealMark = Decoration.replace({});
  * Exported for unit testing; `wasmReady: false` short-circuits to no
  * decorations (the WASM-failure fallback path).
  */
+/**
+ * Decides which delimiter ranges to conceal for one projection result.
+ *
+ * Pure decision logic, exported for unit testing: a delimiter is concealed
+ * only when its construct is untouched by every cursor/selection range
+ * (design §1.3). Malformed and unsupported syntax never appears in the
+ * projection, so it stays visible by construction (task 4.3).
+ */
+export function selectConcealRanges(
+  nodes: ProjectionNode[],
+  selections: ReadonlyArray<{ from: number; to: number }>,
+): Array<{ from: number; to: number }> {
+  const touches = (start: number, end: number) =>
+    selections.some((range) => range.from <= end && range.to >= start);
+
+  const ranges: Array<{ from: number; to: number }> = [];
+  for (const node of nodes) {
+    // Reveal the complete delimiter pair when the cursor or selection
+    // touches either delimiter or the content region.
+    const touched =
+      touches(node.opening[0], node.opening[1]) ||
+      touches(node.content[0], node.content[1]) ||
+      touches(node.closing[0], node.closing[1]);
+    if (touched) {
+      continue;
+    }
+    if (node.opening[0] < node.opening[1]) {
+      ranges.push({ from: node.opening[0], to: node.opening[1] });
+    }
+    if (node.closing[0] < node.closing[1]) {
+      ranges.push({ from: node.closing[0], to: node.closing[1] });
+    }
+  }
+
+  return ranges.sort((a, b) => a.from - b.from || a.to - b.to);
+}
+
 export function computeConcealDeco(
   doc: string,
   selections: ReadonlyArray<{ from: number; to: number }>,
@@ -58,32 +95,10 @@ export function computeConcealDeco(
     return Decoration.none;
   }
 
-  const touches = (start: number, end: number) =>
-    selections.some((range) => range.from <= end && range.to >= start);
-
-  const ranges: Array<{ from: number; to: number }> = [];
-  for (const node of result.nodes) {
-    // Reveal the complete delimiter pair when the cursor or selection
-    // touches either delimiter or the content region.
-    const touched =
-      touches(node.opening[0], node.opening[1]) ||
-      touches(node.content[0], node.content[1]) ||
-      touches(node.closing[0], node.closing[1]);
-    if (touched) {
-      continue;
-    }
-    if (node.opening[0] < node.opening[1]) {
-      ranges.push({ from: node.opening[0], to: node.opening[1] });
-    }
-    if (node.closing[0] < node.closing[1]) {
-      ranges.push({ from: node.closing[0], to: node.closing[1] });
-    }
-  }
+  const ranges = selectConcealRanges(result.nodes, selections);
 
   return Decoration.set(
-    ranges
-      .sort((a, b) => a.from - b.from || a.to - b.to)
-      .map((r) => concealMark.range(r.from, r.to)),
+    ranges.map((r) => concealMark.range(r.from, r.to)),
     true,
   );
 }
@@ -102,6 +117,12 @@ export function createConcealExtension(isReady: () => boolean): Extension {
       }
 
       update(update: ViewUpdate) {
+        // During an active IME composition, defer parse-driven decoration
+        // changes so the composition is never hidden or disrupted
+        // (design §1.3). Keep the previous decorations until it ends.
+        if (update.view.composing) {
+          return;
+        }
         if (!update.docChanged && !update.selectionSet && !update.viewportChanged) {
           return;
         }
@@ -128,7 +149,15 @@ export function createSyncExtension(
   getBaseVersion: () => number,
   isReflectingHost: () => boolean,
 ): Extension {
+  let lastComposing: boolean | undefined;
+
   return EditorView.updateListener.of((update) => {
+    // Report IME composition transitions for host-side UX decisions.
+    if (update.view.composing !== lastComposing) {
+      lastComposing = update.view.composing;
+      postMessage({ type: "editorState", composing: lastComposing });
+    }
+
     if (!update.docChanged || isReflectingHost()) {
       return;
     }
