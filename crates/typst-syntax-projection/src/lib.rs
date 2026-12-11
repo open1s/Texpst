@@ -418,13 +418,25 @@ mod tests {
 
     #[test]
     fn excludes_math_and_code_but_keeps_content_blocks() {
-        let source = r#"$*math* _math_$ #let x = "*string*"; [*markup*]"#;
+        let source = r#"$*math* _math_$ #let x = "*string*"; #let y = [*markup*]"#;
         let result = project(source, 1);
 
         assert_eq!(result.nodes.len(), 1);
         let node = result.nodes[0];
         assert_eq!(node.kind, NodeKind::Strong);
         assert_eq!(&source[node.ranges.source.as_range()], "*markup*");
+    }
+
+    #[test]
+    fn excludes_comments_and_raw_text() {
+        let source = "// *comment*\\n`*raw*` and *visible*";
+        let result = project(source, 1);
+
+        assert_eq!(result.nodes.len(), 1);
+        assert_eq!(
+            &source[result.nodes[0].ranges.source.as_range()],
+            "*visible*"
+        );
     }
 
     #[test]
