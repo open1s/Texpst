@@ -15,7 +15,7 @@ Normative invariants:
 
 ## 2. Crate boundary
 
-Create a focused workspace crate, tentatively `crates/typst-syntax-projection` (final package name should follow repository naming conventions discovered during implementation).
+Create the focused workspace crate `crates/typst-syntax-projection`. The workspace's `crates/*` member glob discovers it automatically.
 
 Dependencies:
 - `typst-syntax.workspace = true`
@@ -28,12 +28,13 @@ Do not depend on the full `typst` compiler, Tinymist LSP runtime, VS Code APIs, 
 
 The initial API should be deliberately small:
 
-- `ProjectionConfig`: supported constructs and excluded-context policy. Initial defaults enable strong and emphasis only.
-- `ProjectionResult`: parser generation, parser compatibility identifier, and ordered node spans.
+- M1 has no public configuration object: supported constructs and exclusion policy are intentionally fixed to keep the first contract deterministic. Add configuration only when a concrete second consumer requires it.
+- `ProjectionResult`: caller-provided source generation, parser compatibility identifier, and ordered node spans.
 - `ProjectionNode`: stable `kind`, full construct range, opening delimiter range, content range, closing delimiter range.
 - `SourceRange`: half-open UTF-8 byte range.
 - `Utf16Range`: half-open UTF-16 code-unit range.
-- `NodeKind`: explicit `repr(u16)` or named enum with explicit conversion; reserve unknown values and document stability policy.
+- `NodeKind`: explicit `repr(u16)` with crate-owned stable values; never serialize Typst parser enum discriminants.
+- `Utf16Index`: one per-source-snapshot index for bidirectional UTF-8 byte / UTF-16 code-unit conversion, with invalid-boundary errors.
 
 The exact public Rust names may be adapted to local conventions, but the semantic fields and invariants above are required.
 
@@ -101,7 +102,7 @@ If validation fails for a candidate, omit that candidate and record a test-visib
 
 The result should include a caller-provided generation/version. This is not a parser version and must not be generated internally from wall-clock time.
 
-Expose a parser compatibility constant tied to the pinned Typst syntax revision, for example a crate constant identifying the Tinymist Typst 0.15.1 integration. A future WASM adapter must report this value so the webview can reject incompatible parser artifacts.
+Expose `PARSER_COMPAT`, tied to the exact pinned Typst syntax revision (`tinymist/v0.15.1`, commit `59b5999da8e74e74583069408d2564fc1f9bc973`). A future WASM adapter must report this value so the webview can reject incompatible parser artifacts.
 
 Do not use Rust enum discriminants as stable wire IDs. Any wire representation added later must have an explicit mapping and compatibility tests.
 
