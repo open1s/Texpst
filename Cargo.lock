@@ -6781,6 +6781,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "tinymist-bench-syntax-projection"
+version = "0.15.14"
+dependencies = [
+ "divan",
+ "typst-syntax-projection",
+]
+
+[[package]]
 name = "tinymist-cli"
 version = "0.15.14"
 dependencies = [

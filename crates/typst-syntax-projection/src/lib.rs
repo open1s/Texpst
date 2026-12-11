@@ -195,10 +195,7 @@ impl Utf16Index {
     }
 
     /// Converts a UTF-8 byte range to a UTF-16 code-unit range.
-    pub fn range_to_utf16(
-        &self,
-        range: SourceRange,
-    ) -> Result<Utf16Range, CoordinateError> {
+    pub fn range_to_utf16(&self, range: SourceRange) -> Result<Utf16Range, CoordinateError> {
         if range.start > range.end {
             return Err(CoordinateError::ReversedRange);
         }
@@ -249,7 +246,10 @@ pub fn project(source: &str, generation: u64) -> ProjectionResult {
         let start = candidate.ranges.source.start;
         let end = candidate.ranges.source.end;
 
-        while nesting.last().is_some_and(|parent_end| start >= *parent_end) {
+        while nesting
+            .last()
+            .is_some_and(|parent_end| start >= *parent_end)
+        {
             nesting.pop();
         }
 
@@ -527,7 +527,10 @@ mod tests {
         let source = "A中😀e\u{301}Z";
         let index = Utf16Index::new(source);
 
-        for (byte, _) in source.char_indices().chain(std::iter::once((source.len(), '\0'))) {
+        for (byte, _) in source
+            .char_indices()
+            .chain(std::iter::once((source.len(), '\0')))
+        {
             let utf16 = index.byte_to_utf16(byte).unwrap();
             assert_eq!(index.utf16_to_byte(utf16).unwrap(), byte);
         }

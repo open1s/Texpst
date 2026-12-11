@@ -1,0 +1,18 @@
+[package]
+name = "tinymist-bench-syntax-projection"
+description = "Syntax projection bench for the Typst Zen Editor."
+authors.workspace = true
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+divan.workspace = true
+typst-syntax-projection.workspace = true
+
+[[bench]]
+name = "tinymist-bench-syntax-projection"
+path = "src/project.rs"
+harness = false

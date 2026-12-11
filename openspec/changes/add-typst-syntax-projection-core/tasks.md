@@ -22,7 +22,7 @@
 
 ## 4. Validation and Handoff
 
-- [ ] 4.1 Run crate tests and workspace formatting/lint checks (not yet executed).
-- [ ] 4.2 Add a small representative benchmark if existing conventions support it.
+- [x] 4.1 Run crate tests and workspace formatting/lint checks (17 tests pass; clippy clean; cargo fmt applied).
+- [x] 4.2 Add a small representative benchmark (`benches/typst-syntax-projection`, divan; ~7 µs small / ~9.5 ms 300 KB).
 - [x] 4.3 Document the public API and parser compatibility identifier in Rust API documentation.
-- [ ] 4.4 Update the inline-concealment OpenSpec to consume this crate rather than defining a second parser contract.
+- [x] 4.4 Update the inline-concealment OpenSpec to consume this crate rather than defining a second parser contract.
