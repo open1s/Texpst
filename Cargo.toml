@@ -254,6 +254,7 @@ tinymist-preview = { path = "./crates/typst-preview", version = "0.15.14" }
 typlite = { path = "./crates/typlite", version = "0.15.14", default-features = false }
 
 typst-syntax-projection = { path = "./crates/typst-syntax-projection", version = "0.15.14" }
+typst-syntax-projection-wasm = { path = "./crates/typst-syntax-projection-wasm", version = "0.15.14" }
 
 cmark-writer = { path = "crates/cmark-writer", version = "0.9.0", features = [
     "gfm",

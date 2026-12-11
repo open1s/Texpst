@@ -55,6 +55,8 @@ This stage intentionally does not introduce ProseMirror. Rich visual nodes and b
 
 Consume the `typst-syntax-projection` workspace crate (see the `add-typst-syntax-projection-core` change) as the single parser contract for this editor. Do not define a second, competing parser interface here.
 
+The webview consumes the parser contract through the `typst-syntax-projection-wasm` adapter (see the `add-syntax-projection-wasm-adapter` change), which exposes `project(source, generation)` over `wasm-bindgen` and serializes node ranges as UTF-16 `[start, end)` pairs. The adapter adds no parser semantics of its own: it passes the caller-owned generation through unchanged, discloses `parser_compat` on every result, and keeps no cached state, so stale-result rejection stays with the editor.
+
 The projection crate already provides the minimum stable interface needed by the editor:
 
 - Stateless projection over one immutable source snapshot (`project(source, generation)`), so the editor owns parser lifecycle and disposal.

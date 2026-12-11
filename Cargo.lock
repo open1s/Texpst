@@ -8161,6 +8161,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "typst-syntax-projection-wasm"
+version = "0.15.14"
+dependencies = [
+ "serde",
+ "serde-wasm-bindgen",
+ "serde_json",
+ "typst-syntax-projection",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "typst-timing"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
