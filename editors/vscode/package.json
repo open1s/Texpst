@@ -32,6 +32,18 @@
   "icon": "./icons/ti-white.png",
   "l10n": "./l10n",
   "contributes": {
+    "customEditors": [
+      {
+        "viewType": "tinymist.zenEditor",
+        "displayName": "Typst Zen Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.typ"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
     "viewsContainers": {
       "activitybar": [
         {
@@ -1606,7 +1618,8 @@
     }
   },
   "activationEvents": [
-    "onWebviewPanel:typst-preview"
+    "onWebviewPanel:typst-preview",
+    "onCustomEditor:tinymist.zenEditor"
   ],
   "scripts": {
     "compile:web": "cd ../../ && node scripts/build.mjs build:vscode:web",
@@ -1622,11 +1635,14 @@
     "test": "vitest run && yarn test:vsc"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
     "cpr": "^3.0.1",
     "esbuild-plugin-polyfill-node": "^0.3.0",
     "node-fetch": "^3.3.2",
-    "vscode-languageclient": "^9.0.0",
     "tinymist-web": "link:../../crates/tinymist",
+    "vscode-languageclient": "^9.0.0",
     "ws": "^8.13.0"
   },
   "devDependencies": {

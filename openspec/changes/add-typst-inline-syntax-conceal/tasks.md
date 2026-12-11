@@ -14,10 +14,10 @@
 
 ## 3. Custom Text Editor
 
-- [ ] 3.1 Register a `CustomTextEditorProvider` for the Typst Zen Editor.
-- [ ] 3.2 Bundle CodeMirror 6 and initialize it from the authoritative TextDocument snapshot.
-- [ ] 3.3 Implement versioned edit messages and apply validated edits through WorkspaceEdit.
-- [ ] 3.4 Reflect host-originated TextDocument changes without echo loops or stale updates.
+- [x] 3.1 Register a `CustomTextEditorProvider` for the Typst Zen Editor. (`tinymist.zenEditor`, `priority: "option"` so it is opt-in)
+- [x] 3.2 Bundle CodeMirror 6 and initialize it from the authoritative TextDocument snapshot. (esbuild webview bundle `out/zen-editor.js`; initialized from `documentSnapshot`)
+- [x] 3.3 Implement versioned edit messages and apply validated edits through WorkspaceEdit. (`protocol.ts` validation; one batch = one `WorkspaceEdit`/undo step; 13 unit tests)
+- [x] 3.4 Reflect host-originated TextDocument changes without echo loops or stale updates. (suppression flags on both host and webview; stale batches answered with a fresh snapshot)
 - [ ] 3.5 Add open-in-source-editor fallback and preview command integration.
 
 ## 4. Inline Concealment

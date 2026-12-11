@@ -143,7 +143,10 @@ export async function checkVersion() {
 }
 
 export async function buildTinymistVscodeWebBase() {
-  await spawnAsync("vscode:web", "cd editors/vscode && node esbuild.web.mjs");
+  await Promise.all([
+    spawnAsync("vscode:web", "cd editors/vscode && node esbuild.web.mjs"),
+    spawnAsync("vscode:zen", "cd editors/vscode && node esbuild.zen-editor.mjs"),
+  ]);
 }
 
 export async function buildTinymistVscodeWeb() {
@@ -166,7 +169,10 @@ export async function testTinymistVscode() {
 }
 
 export async function buildTinymistVscodeSystemBase() {
-  await spawnAsync("vscode:system", "cd editors/vscode && node esbuild.system.mjs");
+  await Promise.all([
+    spawnAsync("vscode:system", "cd editors/vscode && node esbuild.system.mjs"),
+    spawnAsync("vscode:zen", "cd editors/vscode && node esbuild.zen-editor.mjs"),
+  ]);
 }
 
 export async function buildTinymistVscodeSystem() {
