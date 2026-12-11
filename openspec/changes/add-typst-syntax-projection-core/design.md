@@ -7,8 +7,8 @@ Normative invariants:
 1. Input source is immutable.
 2. Every returned range is half-open: [start, end).
 3. Rust-facing offsets are UTF-8 byte offsets and must lie on UTF-8 character boundaries.
-4. Editor-facing offsets are UTF-16 code-unit offsets, derived from the exact same source snapshot.
-5. Every span carries the source generation supplied by the caller.
+4. Editor-facing offsets are absolute UTF-16 code-unit offsets, derived from the exact same source snapshot. They are not VS Code line/character positions; the extension host converts them using the matching document snapshot.
+5. The projection result carries the caller-supplied source generation, which applies to every span in that result.
 6. Unsupported or ambiguous syntax is omitted from the projection result, never guessed.
 7. Node-kind IDs are explicit constants owned by this crate; parser enum discriminants are never serialized as a public contract.
 8. Results are deterministic for identical source and parser version.

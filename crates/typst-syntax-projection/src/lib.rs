@@ -59,8 +59,10 @@ impl SourceRange {
     }
 }
 
-/// A half-open UTF-16 code-unit range, suitable for VS Code positions and
-/// JavaScript string indexing.
+/// A half-open UTF-16 code-unit offset range for JavaScript string indexing.
+///
+/// This is an absolute document offset, not a VS Code line/character `Position`;
+/// the extension host must convert it with the authoritative document snapshot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Utf16Range {
     /// Inclusive start UTF-16 code-unit offset.
