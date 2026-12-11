@@ -26,6 +26,7 @@ import { previewActivate, previewDeactivate } from "./features/preview";
 import { taskActivate } from "./features/tasks";
 import { devKitActivate } from "./features/dev-kit";
 import { zenEditingActivate } from "./features/zen-editing";
+import { zenEditorActivate } from "./features/zen-editor/provider";
 import { labelActivate } from "./features/label";
 import { packageActivate } from "./features/package";
 import { toolActivate } from "./features/tool";
@@ -53,6 +54,7 @@ const systemActivateTable = (): FeatureEntry[] => [
   [extensionState.features.testingDebug, testingDebugActivate],
   [extensionState.features.devKit, devKitActivate],
   [true, zenEditingActivate],
+  [true, zenEditorActivate],
   [extensionState.features.preview, previewActivateInTinymist, previewDeactivate],
   [extensionState.features.language, languageActivate],
 ];
